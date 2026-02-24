@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ONLINE BILL MAKER | DEEPAK DHAKAD</title>
+    <!-- Font Awesome for Shop Icon -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Tailwind CSS for Styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- html2pdf Library for Downloading PDF -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <style>
+        @media print {
+            .no-print {
+                display: none !important;
+            }
+        }
+
+        .mobile-card {
+            transition: all 0.3s ease;
+        }
+
+        @media (max-width: 640px) {
+            .mobile-card {
+                border: 1px solid #e2e8f0;
+                padding: 1rem;
+                border-radius: 0.75rem;
+                margin-bottom: 1rem;
+                background: white;
+            }
+
+            .hide-mobile {
+                display: none;
+            }
+        }
+    </style>
+</head>
+
+<body class="bg-slate-50 font-sans text-slate-900 pb-20">
+
+    <!-- Navbar with Requested Icon -->
+    <nav class="bg-slate-900 p-4 text-white shadow-xl no-print sticky top-0 z-50">
+        <div class="max-w-4xl mx-auto flex justify-between items-center">
+            <div class="flex items-center gap-3">
+                <!-- Shop Icon Added Here -->
+                <i class="fa-solid fa-shop text-xl text-blue-400"></i>
+                <h1 class="text-xl font-black italic tracking-tighter uppercase">Online Bill Maker</h1>
+            </div>
+            <button onclick="location.reload()"
+                class="bg-red-600 hover:bg-red-700 px-4 py-1 rounded-full text-xs font-bold transition-all">RESET
+                BILL</button>
+        </div>
+    </nav>
+
+    <div class="max-w-4xl mx-auto p-4 md:mt-6">
+
+        <!-- Step 1: Shop Customization (No-Print) -->
+        <div class="bg-white rounded-xl shadow-sm p-5 mb-6 no-print border border-slate-200">
+            <h3 class="font-bold text-slate-400 uppercase text-xs mb-4">🏪 Enter Your Shop Details</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <input type="text" id="inShopName" oninput="sync()" placeholder="Shop Name"
+                    class="border-b-2 p-2 outline-none focus:border-blue-500">
+                <input type="text" id="inShopGst" oninput="sync()" placeholder="GST Number"
+                    class="border-b-2 p-2 outline-none focus:border-blue-500">
+                <input type="text" id="inShopAddr" oninput="sync()" placeholder="Shop Address"
+                    class="border-b-2 p-2 outline-none focus:border-blue-500 md:col-span-2">
+            </div>
+        </div>
+
+        <!-- Step 2: Bill Content -->
+        <div id="billPaper" class="bg-white rounded-2xl shadow-2xl overflow-hidden border">
+            <div class="p-8 md:p-12">
+                <!-- Bill Header -->
+                <div class="flex flex-col md:flex-row justify-between items-start mb-10 border-b pb-8">
+                    <div>
+                        <h1 id="outShopName"
+                            class="text-4xl font-black text-slate-900 uppercase tracking-tighter leading-none">YOUR SHOP
+                        </h1>
+                        <p id="outShopAddr" class="text-slate-500 text-sm italic mt-1">Shop Location Details</p>
+                        <p class="text-xs font-bold text-blue-600 mt-2">GSTIN: <span id="outShopGst">XXXXXXXXXXXX</span>
+                        </p>
+                    </div>
+                    <div class="mt-6 md:mt-0 text-right w-full md:w-auto">
+                        <input type="text" id="custName" placeholder="Customer Name"
+                            class="text-xl font-bold border-b border-transparent focus:border-blue-500 outline-none w-full md:w-64 text-right">
+                        <input type="date" id="billDate"
+                            class="text-sm text-slate-400 block w-full text-right outline-none mt-2">
+                    </div>
+                </div>
+
+                <!-- Product Table -->
+                <div class="min-w-full">
+                    <div
+                        class="hidden sm:grid grid-cols-12 gap-2 border-b-2 border-slate-900 pb-2 mb-4 px-2 font-black text-xs uppercase">
+                        <div class="col-span-6">Description</div>
+                        <div class="col-span-2 text-center">Qty</div>
+                        <div class="col-span-2 text-center">Rate</div>
+                        <div class="col-span-2 text-right">Amount</div>
+                    </div>
+
+                    <div id="itemList" class="space-y-4 sm:space-y-1">
+                        <!-- Initial Row -->
+                        <div
+                            class="mobile-card grid grid-cols-1 sm:grid-cols-12 gap-2 items-center sm:px-2 border-b sm:border-none pb-4 sm:pb-0">
+                            <div class="col-span-6">
+                                <span class="sm:hidden text-[10px] font-bold text-slate-400 uppercase">Product</span>
+                                <input type="text" placeholder="Item Description"
+                                    class="w-full p-1 border sm:border-none rounded focus:bg-slate-50 outline-none font-medium">
+                            </div>
+                            <div class="col-span-2 flex justify-between sm:justify-center items-center">
+                                <span class="sm:hidden text-[10px] font-bold text-slate-400 uppercase">Qty</span>
+                                <input type="number" value="1" oninput="calculate()"
+                                    class="w-12 text-center font-bold p-1 rounded bg-slate-50 sm:bg-transparent qty">
+                            </div>
+                            <div class="col-span-2 flex justify-between sm:justify-center items-center">
+                                <span class="sm:hidden text-[10px] font-bold text-slate-400 uppercase">Rate</span>
+                                <input type="number" value="0" oninput="calculate()"
+                                    class="w-20 text-center font-bold p-1 rounded bg-slate-50 sm:bg-transparent rate">
+                            </div>
+                            <div class="col-span-2 text-right">
+                                <span
+                                    class="sm:hidden text-[10px] font-bold text-slate-400 uppercase tracking-wider">Total</span>
+                                <p class="font-black text-blue-600 item-total">₹0.00</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Summary Section -->
+                <div class="mt-12 flex flex-col md:flex-row gap-8">
+                    <div class="w-full md:w-1/2 no-print">
+                        <div class="bg-blue-50 border-2 border-dashed border-blue-200 p-4 rounded-xl">
+                            <label class="text-[10px] font-bold text-blue-400 uppercase tracking-widest">Apply
+                                Coupon</label>
+                            <div class="flex gap-2 mt-1">
+                                <input type="text" id="couponInput" placeholder="ENTER CODE"
+                                    class="flex-1 p-2 rounded-lg border outline-none font-black text-sm uppercase">
+                                <button onclick="calculate()"
+                                    class="bg-blue-600 text-white px-4 py-2 rounded-lg font-bold text-xs active:scale-95 transition-all">APPLY</button>
+                            </div>
+                            <p id="couponMsg" class="text-[10px] font-bold mt-2 h-4"></p>
+                        </div>
+                        <div class="mt-4 flex gap-4 text-xs font-bold text-slate-500">
+                            <label class="flex items-center gap-1 cursor-pointer"><input type="checkbox" id="isNew"
+                                    onchange="calculate()"> New User</label>
+                            <label class="flex items-center gap-1 cursor-pointer"><input type="checkbox" id="isStu"
+                                    onchange="calculate()"> Student</label>
+                        </div>
+                    </div>
+
+                    <div class="w-full md:w-1/2 space-y-2">
+                        <div class="flex justify-between text-slate-500 text-sm">
+                            <span>Subtotal</span>
+                            <span id="subtotal">₹0.00</span>
+                        </div>
+                        <div class="flex justify-between text-red-500 text-sm font-bold">
+                            <span>Discount</span>
+                            <span id="discount">₹0.00</span>
+                        </div>
+                        <div class="flex justify-between text-slate-900 font-black border-t pt-2">
+                            <span>Taxable Amount</span>
+                            <span id="taxable">₹0.00</span>
+                        </div>
+                        <div class="flex justify-between text-slate-400 text-xs italic">
+                            <span id="gstLabel">GST (0%)</span>
+                            <span id="gstValue">₹0.00</span>
+                        </div>
+                        <div
+                            class="flex justify-between text-3xl font-black text-slate-900 border-t-4 border-slate-900 pt-4">
+                            <span class="text-sm">GRAND TOTAL</span>
+                            <span id="grandTotal">₹0.00</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Floating Action Buttons for Mobile -->
+    <div class="md:hidden fixed bottom-6 right-6 flex flex-col gap-3 no-print">
+        <button onclick="addItem()"
+            class="w-14 h-14 bg-blue-600 text-white rounded-full shadow-2xl flex items-center justify-center text-3xl font-bold transition-transform active:scale-90">+</button>
+        <button onclick="downloadPDF()"
+            class="w-14 h-14 bg-slate-900 text-white rounded-full shadow-2xl flex items-center justify-center text-xl active:scale-90">PDF</button>
+    </div>
+
+    <!-- Desktop Buttons -->
+    <div
+        class="hidden md:flex fixed bottom-0 left-0 right-0 bg-white/80 backdrop-blur-md border-t p-4 justify-center gap-4 no-print">
+        <button onclick="addItem()"
+            class="px-8 py-3 bg-slate-100 hover:bg-slate-200 rounded-xl font-bold transition-all">+ Add Item</button>
+        <button onclick="downloadPDF()"
+            class="px-10 py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-black shadow-lg uppercase tracking-widest">Download
+            Invoice PDF</button>
+    </div>
+
+    <script>
+        // JS logic only for Browser Preview - Actual Logic is in your Java File
+        document.getElementById('billDate').valueAsDate = new Date();
+
+        function sync() {
+            document.getElementById('outShopName').innerText = document.getElementById('inShopName').value || "YOUR SHOP";
+            document.getElementById('outShopAddr').innerText = document.getElementById('inShopAddr').value || "Shop Location Details";
+            document.getElementById('outShopGst').innerText = document.getElementById('inShopGst').value || "XXXXXXXXXXXX";
+        }
+
+        function addItem() {
+            const container = document.getElementById('itemList');
+            const div = document.createElement('div');
+            div.className = "mobile-card grid grid-cols-1 sm:grid-cols-12 gap-2 items-center sm:px-2 border-b sm:border-none pb-4 sm:pb-0";
+            div.innerHTML = `
+                <div class="col-span-6">
+                    <span class="sm:hidden text-[10px] font-bold text-slate-400 uppercase">Product</span>
+                    <input type="text" placeholder="Item Description" class="w-full p-1 border sm:border-none rounded focus:bg-slate-50 outline-none font-medium">
+                </div>
+                <div class="col-span-2 flex justify-between sm:justify-center items-center">
+                    <span class="sm:hidden text-[10px] font-bold text-slate-400 uppercase">Qty</span>
+                    <input type="number" value="1" oninput="calculate()" class="w-12 text-center font-bold p-1 rounded bg-slate-50 sm:bg-transparent qty">
+                </div>
+                <div class="col-span-2 flex justify-between sm:justify-center items-center">
+                    <span class="sm:hidden text-[10px] font-bold text-slate-400 uppercase">Rate</span>
+                    <input type="number" value="0" oninput="calculate()" class="w-20 text-center font-bold p-1 rounded bg-slate-50 sm:bg-transparent rate">
+                </div>
+                <div class="col-span-2 text-right">
+                    <span class="sm:hidden text-[10px] font-bold text-slate-400 uppercase tracking-wider">Total</span>
+                    <p class="font-black text-blue-600 item-total">₹0.00</p>
+                </div>
+            `;
+            container.appendChild(div);
+        }
+
+        function calculate() {
+            const rows = document.querySelectorAll('#itemList > div');
+            let subtotal = 0;
+
+            rows.forEach(row => {
+                const q = parseFloat(row.querySelector('.qty').value) || 0;
+                const r = parseFloat(row.querySelector('.rate').value) || 0;
+                const total = q * r;
+                row.querySelector('.item-total').innerText = "₹" + total.toFixed(2);
+                subtotal += total;
+            });
+
+            document.getElementById('subtotal').innerText = "₹" + subtotal.toFixed(2);
+
+            // Applied Coupon Logic
+            const coupon = document.getElementById('couponInput').value.trim().toUpperCase();
+            const isNew = document.getElementById('isNew').checked;
+            const isStu = document.getElementById('isStu').checked;
+            const msg = document.getElementById('couponMsg');
+
+            let discount = 0;
+            msg.className = "text-[10px] font-bold mt-2";
+
+            if (coupon === "#NEWUSER2025") {
+                if (isNew && subtotal >= 700) { discount = subtotal * 0.3; msg.innerText = "SUCCESS: 30% OFF APPLIED"; msg.classList.add('text-green-600'); }
+                else { msg.innerText = "REJECTED: New User & Min ₹700 Required"; msg.classList.add('text-red-500'); }
+            } else if (coupon === "#NEWYEAR2026") {
+                discount = 50; msg.innerText = "SUCCESS: FLAT ₹50 OFF APPLIED"; msg.classList.add('text-green-600');
+            } else if (coupon === "#SMARTBILL100") {
+                if (subtotal >= 1000) { discount = 100; msg.innerText = "SUCCESS: ₹100 OFF APPLIED"; msg.classList.add('text-green-600'); }
+                else { msg.innerText = "REJECTED: Min ₹1000 bill required"; msg.classList.add('text-red-500'); }
+            } else if (coupon === "#MIN500") {
+                if (subtotal >= 500) { discount = 50; msg.innerText = "SUCCESS: ₹50 OFF APPLIED"; msg.classList.add('text-green-600'); }
+                else { msg.innerText = "REJECTED: Min ₹500 bill required"; msg.classList.add('text-red-500'); }
+            } else if (coupon === "#STUDENT150") {
+                if (isStu && subtotal >= 1200) { discount = 150; msg.innerText = "SUCCESS: STUDENT DISCOUNT APPLIED"; msg.classList.add('text-green-600'); }
+                else { msg.innerText = "REJECTED: Need Student status & Min ₹1200"; msg.classList.add('text-red-500'); }
+            } else if (coupon === "#MEGABILL15") {
+                if (subtotal >= 2000) {
+                    discount = subtotal * 0.15;
+                    if (discount > 300) discount = 300;
+                    msg.innerText = "SUCCESS: 15% OFF (Max ₹300)"; msg.classList.add('text-green-600');
+                } else { msg.innerText = "REJECTED: Min ₹2000 bill required"; msg.classList.add('text-red-500'); }
+            } else if (coupon !== "") {
+                msg.innerText = "INVALID COUPON CODE"; msg.classList.add('text-red-500');
+            }
+
+            if (coupon === "") msg.innerText = "";
+
+            const taxable = subtotal - discount;
+            const gstRate = (taxable < 1000) ? 0.07 : 0.14;
+            const gstAmt = taxable * gstRate;
+            const grandTotal = taxable + gstAmt;
+
+            document.getElementById('discount').innerText = "-₹" + discount.toFixed(2);
+            document.getElementById('taxable').innerText = "₹" + taxable.toFixed(2);
+            document.getElementById('gstLabel').innerText = `GST (${gstRate * 100}%)`;
+            document.getElementById('gstValue').innerText = "₹" + gstAmt.toFixed(2);
+            document.getElementById('grandTotal').innerText = "₹" + grandTotal.toFixed(2);
+        }
+
+        function downloadPDF() {
+            const element = document.getElementById('billPaper');
+            const shop = document.getElementById('inShopName').value || "Bill";
+            const customer = document.getElementById('custName').value || "Customer";
+            const opt = {
+                margin: 0.3,
+                filename: `${shop}_${customer}_Invoice.pdf`,
+                image: { type: 'jpeg', quality: 0.98 },
+                html2canvas: { scale: 3, useCORS: true },
+                jsPDF: { unit: 'in', format: 'a4', orientation: 'portrait' }
+            };
+            html2pdf().set(opt).from(element).save();
+        }
+    </script>
+</body>
+
+</html>
